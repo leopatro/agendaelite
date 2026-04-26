@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Robô de Agendamento WhatsApp | Nunca mais perca clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0a0a;--red:#e60000;--red-hot:#ff1a1a;--red-dark:#990000;--yellow:#FFD600;--white:#ffffff}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--black);color:var(--white);font-family:'Montserrat',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes btnPulse{0%{box-shadow:0 0 0 0 rgba(230,0,0,.7),0 8px 32px rgba(230,0,0,.5);transform:scale(1)}40%{box-shadow:0 0 0 14px rgba(230,0,0,0),0 8px 32px rgba(230,0,0,.6);transform:scale(1.03)}100%{box-shadow:0 0 0 0 rgba(230,0,0,0),0 8px 32px rgba(230,0,0,.5);transform:scale(1)}}
+@keyframes btnShake{0%,100%{transform:translateX(0) scale(1)}15%{transform:translateX(-5px) scale(1.02)}30%{transform:translateX(5px) scale(1.02)}45%{transform:translateX(-4px) scale(1.01)}60%{transform:translateX(4px) scale(1.01)}75%{transform:translateX(-2px)}90%{transform:translateX(2px)}}
+@keyframes shimmerSlide{0%{left:-100%}100%{left:200%}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 40px rgba(255,26,26,.5)}50%{text-shadow:0 0 80px rgba(255,26,26,.9),0 0 120px rgba(255,26,26,.4)}}
+@keyframes glowYellow{0%,100%{text-shadow:0 0 40px rgba(255,214,0,.4)}50%{text-shadow:0 0 80px rgba(255,214,0,.9),0 0 120px rgba(255,214,0,.4)}}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes borderFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes arrowBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes gridMove{0%{transform:translateY(0)}100%{transform:translateY(61px)}}
+@keyframes countFlip{0%{transform:rotateX(0);opacity:1}50%{transform:rotateX(-90deg);opacity:0}51%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
+@keyframes urgencyFlash{0%,100%{background:rgba(230,0,0,.12);border-color:rgba(230,0,0,.3)}50%{background:rgba(230,0,0,.22);border-color:rgba(230,0,0,.6)}}
+@keyframes stickyUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes particleDrift{0%{transform:translateY(0) translateX(0) scale(1);opacity:.6}100%{transform:translateY(-120px) translateX(20px) scale(0);opacity:0}}
+@keyframes robotBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes shimmer{0%{background-position:0% 0%}100%{background-position:200% 0%}}
+
+.hero{min-height:100svh;background:radial-gradient(ellipse 90% 70% at 50% -5%,rgba(230,0,0,.4) 0%,transparent 65%),linear-gradient(180deg,#0a0a0a 0%,#130000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(80px,12vw,120px) clamp(16px,5vw,40px) clamp(80px,10vw,100px);position:relative;text-align:center;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(230,0,0,.04) 60px,rgba(230,0,0,.04) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(230,0,0,.04) 60px,rgba(230,0,0,.04) 61px);animation:gridMove 8s linear infinite;pointer-events:none}
+.hero-glow{position:absolute;width:min(600px,120vw);height:min(600px,120vw);background:radial-gradient(circle,rgba(230,0,0,.15) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none;animation:timerPulse 4s ease-in-out infinite}
+.particle{position:absolute;width:4px;height:4px;background:var(--red-hot);border-radius:50%;pointer-events:none;animation:particleDrift linear infinite;opacity:0}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(230,0,0,.15);border:1px solid rgba(230,0,0,.45);border-radius:100px;padding:8px 20px;font-size:clamp(10px,1.5vw,12px);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ff8888;margin-bottom:clamp(20px,4vw,32px);backdrop-filter:blur(10px);animation:fadeDown .6s ease both;position:relative;z-index:1}
+.pulse-dot{width:8px;height:8px;background:var(--red-hot);border-radius:50%;display:inline-block;animation:btnPulse 2s ease infinite}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,10vw,108px);line-height:.92;letter-spacing:2px;text-transform:uppercase;max-width:900px;animation:fadeUp .7s ease .15s both;position:relative;z-index:1}
+.hero h1 .line1{color:var(--white);display:block}
+.hero h1 .line2{color:var(--red-hot);display:block;animation:glowPulse 3s ease-in-out 1s infinite}
+.hero h1 .line3{color:var(--yellow);display:block;animation:glowYellow 3s ease-in-out 1.5s infinite}
+.hero-sub{font-size:clamp(14px,2.2vw,20px);font-weight:500;color:rgba(255,255,255,.72);max-width:560px;margin:clamp(20px,4vw,28px) auto clamp(36px,6vw,52px);line-height:1.65;animation:fadeUp .7s ease .25s both;position:relative;z-index:1}
+.hero-sub strong{color:var(--yellow);font-weight:800}
+.hero-cta-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;animation:fadeUp .7s ease .4s both;position:relative;z-index:1}
+
+.btn-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#cc0000 0%,var(--red-hot) 45%,#ff5555 100%);color:#fff;font-family:'Montserrat',sans-serif;font-size:clamp(14px,2vw,17px);font-weight:900;text-transform:uppercase;letter-spacing:1.5px;padding:clamp(16px,3vw,22px) clamp(28px,5vw,48px);border-radius:100px;text-decoration:none;border:none;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.08),0 8px 32px rgba(230,0,0,.55);animation:btnPulse 2.8s ease-in-out infinite;transition:transform .2s ease,box-shadow .2s ease;white-space:nowrap;max-width:100%}
+.btn-cta::before{content:'';position:absolute;top:0;left:-100%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shimmerSlide 2.2s ease-in-out 1s infinite}
+.btn-cta:hover{animation:btnShake .5s ease,btnPulse 2.8s ease-in-out .5s infinite;transform:translateY(-4px) scale(1.04);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 20px 60px rgba(230,0,0,.8)}
+.btn-cta:active{transform:scale(.98)}
+.btn-cta .wa-icon{width:22px;height:22px;flex-shrink:0}
+.btn-arrow{font-size:clamp(11px,1.5vw,13px);color:rgba(255,255,255,.45);display:flex;align-items:center;gap:6px}
+.btn-arrow .arrow{display:inline-block;animation:arrowBounce 1.2s ease-in-out infinite}
+
+.countdown-bar{background:linear-gradient(135deg,#1a0000 0%,#200000 100%);border-top:2px solid rgba(230,0,0,.5);border-bottom:2px solid rgba(230,0,0,.3);padding:clamp(16px,3vw,24px) max(20px, env(safe-area-inset-left, 20px));text-align:center;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);animation:urgencyFlash 3s ease-in-out infinite}
+.countdown-inner{max-width:700px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
+.countdown-label{font-size:clamp(11px,1.8vw,13px);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.countdown-label span{color:var(--red-hot)}
+.timer-digits{display:flex;align-items:center;gap:clamp(6px,2vw,12px)}
+.timer-block{display:flex;flex-direction:column;align-items:center;gap:4px}
+.timer-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,7vw,64px);line-height:1;color:var(--yellow);text-shadow:0 0 30px rgba(255,214,0,.5);min-width:clamp(44px,9vw,80px);text-align:center;display:block;background:rgba(255,214,0,.07);border:1px solid rgba(255,214,0,.2);border-radius:10px;padding:4px 6px;transition:all .1s ease}
+.timer-num.flip{animation:countFlip .3s ease}
+.timer-unit{font-size:clamp(9px,1.2vw,11px);font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,.4);text-transform:uppercase}
+.timer-sep{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,6vw,56px);color:var(--red-hot);animation:timerPulse 1s ease-in-out infinite;margin-bottom:18px;line-height:1}
+.countdown-expired{display:none;font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3.5vw,24px);color:var(--red-hot);letter-spacing:2px;padding:0 16px}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);max-width:1000px;margin:0 auto}
+.section-wrap{padding:clamp(60px,10vw,100px) clamp(16px,5vw,40px)}
+.section-inner{max-width:960px;margin:0 auto}
+.section-label{display:inline-block;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red-hot);border-left:3px solid var(--red-hot);padding-left:12px;margin-bottom:16px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,7vw,72px);line-height:.95;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+
+.problema-bg{background:linear-gradient(180deg,#0a0a0a 0%,#0f0000 50%,#0a0a0a 100%)}
+.problema-box{background:linear-gradient(135deg,rgba(26,0,0,.7) 0%,rgba(18,0,0,.5) 100%);border:1px solid rgba(230,0,0,.22);border-radius:clamp(16px,3vw,24px);padding:clamp(32px,6vw,60px) clamp(20px,5vw,48px);position:relative;overflow:hidden;margin-top:clamp(28px,5vw,40px)}
+.problema-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red-hot),transparent);animation:borderFlow 3s ease infinite;background-size:200% 100%}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:clamp(14px,3vw,24px);margin-top:clamp(32px,5vw,48px)}
+.pain-card{background:rgba(230,0,0,.07);border:1px solid rgba(230,0,0,.18);border-radius:clamp(12px,2vw,16px);padding:clamp(20px,4vw,28px) clamp(16px,3vw,24px);transition:all .35s ease;animation:floatCard 4s ease-in-out infinite}
+.pain-card:nth-child(2){animation-delay:1.3s}
+.pain-card:nth-child(3){animation-delay:2.6s}
+.pain-card:hover{background:rgba(230,0,0,.14);border-color:rgba(230,0,0,.45);box-shadow:0 12px 40px rgba(230,0,0,.2)}
+@media(hover:hover){.pain-card:hover{transform:translateY(-6px) !important}}
+.pain-emoji{font-size:clamp(28px,5vw,38px);display:block;margin-bottom:14px}
+.pain-card h3{font-size:clamp(14px,2vw,16px);font-weight:700;color:#ff9999;margin-bottom:8px;line-height:1.3}
+.pain-card p{font-size:clamp(12px,1.8vw,14px);color:rgba(255,255,255,.55);line-height:1.6}
+
+.solucao-bg{background:radial-gradient(ellipse 70% 80% at 100% 50%,rgba(255,214,0,.06) 0%,transparent 60%),#0a0a0a}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:clamp(12px,2.5vw,16px);margin-top:clamp(32px,5vw,48px)}
+.feature-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,214,0,.14);border-radius:clamp(14px,2.5vw,20px);padding:clamp(22px,4vw,32px) clamp(18px,3.5vw,28px);display:flex;align-items:flex-start;gap:16px;transition:all .3s ease;position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--yellow);transform:scaleY(0);transform-origin:bottom;transition:transform .3s ease}
+.feature-card:hover{background:rgba(255,214,0,.06);border-color:rgba(255,214,0,.35);box-shadow:-4px 0 24px rgba(255,214,0,.1)}
+@media(hover:hover){.feature-card:hover{transform:translateX(6px)}}
+.feature-card:hover::after{transform:scaleY(1)}
+.feature-icon{width:clamp(40px,6vw,48px);height:clamp(40px,6vw,48px);background:linear-gradient(135deg,rgba(255,214,0,.18),rgba(255,214,0,.05));border:1px solid rgba(255,214,0,.28);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,3vw,24px);flex-shrink:0}
+.feature-card h3{font-size:clamp(14px,2vw,17px);font-weight:700;color:var(--yellow);margin-bottom:6px;line-height:1.3}
+.feature-card p{font-size:clamp(12px,1.8vw,14px);color:rgba(255,255,255,.58);line-height:1.6}
+
+.prova-box{background:linear-gradient(135deg,rgba(20,20,20,.85),rgba(10,10,10,.95));border:1px solid rgba(255,255,255,.08);border-radius:clamp(16px,3vw,24px);padding:clamp(32px,6vw,56px) clamp(20px,5vw,48px);margin-top:clamp(32px,5vw,48px)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,24px);margin-bottom:clamp(32px,5vw,48px)}
+@media(max-width:560px){.stats-row{grid-template-columns:1fr 1fr}.stats-row .stat-item:last-child{grid-column:1/-1}}
+.stat-item{text-align:center}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,8vw,64px);line-height:1;color:var(--yellow);text-shadow:0 0 40px rgba(255,214,0,.45);display:block;animation:timerPulse 3s ease-in-out infinite}
+.stat-item:nth-child(2) .stat-num{animation-delay:1s}
+.stat-item:nth-child(3) .stat-num{animation-delay:2s}
+.stat-label{font-size:clamp(11px,1.5vw,13px);color:rgba(255,255,255,.45);margin-top:4px;font-weight:600}
+.prints-area{border:2px dashed rgba(255,255,255,.13);border-radius:clamp(12px,2vw,16px);padding:clamp(24px,5vw,40px) clamp(24px,5vw,40px);background:rgba(255,255,255,.02);text-align:center}
+
+.oferta-bg{background:radial-gradient(ellipse 80% 60% at 50% 110%,rgba(230,0,0,.22) 0%,transparent 65%),linear-gradient(180deg,#0a0a0a 0%,#0f0000 100%)}
+.oferta-inner{max-width:680px;margin:0 auto;text-align:center}
+.price-card{background:linear-gradient(135deg,rgba(230,0,0,.1) 0%,rgba(40,0,0,.6) 100%);border:1px solid rgba(230,0,0,.32);border-radius:clamp(20px,4vw,28px);padding:clamp(36px,7vw,56px) clamp(24px,5vw,48px);position:relative;overflow:hidden;margin:clamp(32px,5vw,48px) 0}
+.price-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red-dark),var(--red-hot),var(--yellow),var(--red-hot),var(--red-dark));background-size:300% 100%;animation:shimmer 2.5s linear infinite}
+.price-sublabel{font-size:clamp(11px,1.8vw,14px);color:rgba(255,255,255,.65);letter-spacing:1px;margin-bottom:4px;font-weight:600}
+.price-tag{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,14vw,100px);color:var(--yellow);line-height:1;text-shadow:0 0 60px rgba(255,214,0,.55);margin:4px 0;animation:glowYellow 2.5s ease-in-out infinite}
+.price-desc{font-size:clamp(12px,2vw,14px);color:rgba(255,255,255,.5);letter-spacing:1px;margin-bottom:clamp(24px,4vw,32px)}
+.price-items{list-style:none;text-align:left;margin-bottom:clamp(24px,4vw,36px)}
+.price-items li{display:flex;align-items:center;gap:12px;padding:clamp(10px,2vw,13px) 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:clamp(13px,2vw,15px);color:rgba(255,255,255,.82);transition:color .2s}
+.price-items li:hover{color:#fff}
+.price-items li::before{content:'✓';width:22px;height:22px;background:rgba(255,214,0,.12);border:1px solid rgba(255,214,0,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--yellow);font-weight:900;flex-shrink:0}
+.urgency-notice{background:rgba(230,0,0,.1);border:1px solid rgba(230,0,0,.3);border-radius:12px;padding:clamp(14px,3vw,18px) clamp(16px,4vw,28px);font-size:clamp(12px,2vw,14px);color:#ff9999;font-weight:600;margin-bottom:clamp(24px,4vw,32px);animation:urgencyFlash 2.5s ease-in-out infinite;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center}
+.cta-center{text-align:center;margin-top:clamp(40px,7vw,60px)}
+.robot-icon{display:block;text-align:center;margin-bottom:clamp(16px,3vw,24px);animation:robotBob 2.5s ease-in-out infinite}
+
+.sticky-cta{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:12px 16px calc(20px + env(safe-area-inset-bottom, 0px));background:linear-gradient(180deg,transparent 0%,rgba(8,0,0,.97) 30%);display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .4s ease;backdrop-filter:blur(4px)}
+.sticky-cta.visible{opacity:1;pointer-events:auto;animation:stickyUp .5s ease both}
+.sticky-cta .btn-cta{width:100%;max-width:440px;border-radius:14px;padding:16px 28px;font-size:clamp(13px,3vw,16px)}
+
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+footer{text-align:center;padding:clamp(24px,4vw,40px) 20px clamp(100px,16vw,120px);border-top:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.28);font-size:clamp(11px,1.5vw,13px)}
+@media(max-width:600px){.btn-cta{gap:8px;letter-spacing:.8px;white-space:normal;text-align:center}.section-title{letter-spacing:0}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span class="pulse-dot"></span> Sistema que responde enquanto você dorme</div>
+  <h1>
+    <span class="line1">Cada minuto sem</span>
+    <span class="line2">resposta é dinheiro</span>
+    <span class="line3">no bolso do concorrente</span>
+  </h1>
+  <p class="hero-sub">Seu concorrente já respondeu. Seu cliente já foi embora. Um robô <strong>responde, agenda e confirma</strong> — <strong>mesmo de madrugada, mesmo no domingo.</strong></p>
+  <div class="hero-cta-wrap">
+    <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta">
+      <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Quero parar de perder clientes
+    </a>
+    <div class="btn-arrow">👆 Clique e fale agora <span class="arrow">↓</span></div>
+  </div>
+</section>
+
+<div class="countdown-bar">
+  <div class="countdown-inner">
+    <div class="countdown-label">⚠️ <span>Oferta especial</span> expira em:</div>
+    <div class="timer-digits">
+      <div class="timer-block"><span class="timer-num" id="t-h">23</span><span class="timer-unit">horas</span></div>
+      <div class="timer-sep">:</div>
+      <div class="timer-block"><span class="timer-num" id="t-m">47</span><span class="timer-unit">min</span></div>
+      <div class="timer-sep">:</div>
+      <div class="timer-block"><span class="timer-num" id="t-s">33</span><span class="timer-unit">seg</span></div>
+    </div>
+    <div class="countdown-expired" id="expired">🔴 OFERTA ENCERRADA — Entre em contato para verificar disponibilidade</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="problema-bg">
+  <div class="section-wrap reveal">
+    <div class="section-inner">
+      <span class="section-label">O problema</span>
+      <h2 class="section-title">Você tá <span style="color:var(--red-hot)">sangrando clientes</span><br>todo dia</h2>
+      <p style="color:rgba(255,255,255,.6);font-size:clamp(14px,2vw,16px);max-width:520px;line-height:1.75">Cada mensagem sem resposta é uma venda que foi pro concorrente. Agora mesmo, enquanto você lê isso.</p>
+      <div class="problema-box">
+        <div class="pain-grid">
+          <div class="pain-card">
+            <span class="pain-emoji">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="rgba(255,120,120,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                <line x1="13" y1="7" x2="13" y2="10"/>
+                <circle cx="13" cy="13.5" r="0.4" fill="rgba(255,120,120,0.85)"/>
+              </svg>
+            </span>
+            <h3>Cliente chamou. Você demorou. Ele foi embora.</h3>
+            <p>Quando você responde, eles já foram embora — ou já marcaram com outro.</p>
+          </div>
+          <div class="pain-card">
+            <span class="pain-emoji">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="rgba(255,120,120,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </span>
+            <h3>Agendamentos perdidos enquanto você dormia</h3>
+            <p>Clientes mandam mensagem de madrugada ou fim de semana. Você dorme. Eles somem.</p>
+          </div>
+          <div class="pain-card">
+            <span class="pain-emoji">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="rgba(255,120,120,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="16" y2="12"/>
+                <line x1="3" y1="18" x2="19" y2="18"/>
+                <polyline points="20 9 23 6 20 3"/>
+              </svg>
+            </span>
+            <h3>WhatsApp virou um caos que te custa caro</h3>
+            <p>Mil mensagens, confirmar horário na mão, clientes que somem depois... Caos total.</p>
+          </div>
+        </div>
+      </div>
+      <div class="cta-center">
+        <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Quero parar de perder clientes
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="solucao-bg">
+  <div class="section-wrap reveal">
+    <div class="section-inner">
+      <div class="robot-icon">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="13" rx="2"/>
+          <path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+          <circle cx="9" cy="13" r="1" fill="rgba(255,255,255,0.85)"/>
+          <circle cx="15" cy="13" r="1" fill="rgba(255,255,255,0.85)"/>
+          <line x1="9" y1="17" x2="15" y2="17"/>
+          <line x1="12" y1="3" x2="12" y2="4"/>
+        </svg>
+      </div>
+      <span class="section-label">A solução</span>
+      <h2 class="section-title">Eu instalo um sistema que<br><span style="color:var(--yellow)">nunca deixa cliente sem resposta</span></h2>
+      <p style="color:rgba(255,255,255,.6);font-size:clamp(14px,2vw,16px);max-width:520px;line-height:1.75">Implementação completa, do zero ao funcionando. Você não precisa saber nada de tecnologia.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,214,0,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="8" width="18" height="13" rx="2"/>
+              <path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+              <circle cx="9" cy="13" r="1" fill="rgba(255,214,0,0.85)"/>
+              <circle cx="15" cy="13" r="1" fill="rgba(255,214,0,0.85)"/>
+              <line x1="9" y1="17" x2="15" y2="17"/>
+            </svg>
+          </div>
+          <div><h3>Responde automaticamente</h3><p>Seu WhatsApp responde na hora — mesmo de madrugada, fim de semana ou feriado.</p></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,214,0,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <line x1="8" y1="14" x2="8" y2="14"/>
+              <line x1="12" y1="14" x2="12" y2="14"/>
+              <line x1="16" y1="14" x2="16" y2="14"/>
+              <line x1="8" y1="18" x2="8" y2="18"/>
+              <line x1="12" y1="18" x2="12" y2="18"/>
+            </svg>
+          </div>
+          <div><h3>Mostra horários disponíveis</h3><p>O cliente vê os horários livres em tempo real e escolhe o que quiser.</p></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,214,0,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </div>
+          <div><h3>Agenda sozinho</h3><p>Confirma, salva e lembra o cliente automaticamente. Zero trabalho pra você.</p></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,214,0,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22"/>
+              <path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div><h3>Mais clientes, menos esforço</h3><p>Você atende mais sem se sobrecarregar. Foco total no que realmente importa.</p></div>
+        </div>
+      </div>
+      <div class="cta-center">
+        <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Quero parar de perder clientes
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div style="background:#0a0a0a">
+  <div class="section-wrap reveal">
+    <div class="section-inner">
+      <div style="text-align:center">
+        <span class="section-label" style="border-left:0;border-bottom:3px solid var(--red-hot);padding-left:0;padding-bottom:6px">Resultados reais</span>
+        <h2 class="section-title" style="text-align:center;margin-top:12px">Veja o sistema<br><span style="color:var(--red-hot)">funcionando</span></h2>
+      </div>
+      <div class="prova-box">
+        <div class="stats-row">
+          <div class="stat-item"><span class="stat-num">24h</span><span class="stat-label">Atendimento contínuo</span></div>
+          <div class="stat-item"><span class="stat-num">0s</span><span class="stat-label">Tempo de resposta</span></div>
+          <div class="stat-item"><span class="stat-num">100%</span><span class="stat-label">Agendamentos capturados</span></div>
+        </div>
+        <div class="prints-area">
+          <p style="font-weight:700;color:rgba(255,255,255,.85);margin-bottom:16px;font-size:clamp(14px,2vw,16px)">Veja como funciona na prática 👇<br><span style="font-weight:400;color:rgba(255,255,255,.5);font-size:.9em">Simulação real de um cliente agendando sozinho</span></p>
+          <img src="assets/mockupAgendamento.png" alt="Print conversa WhatsApp 1" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto 16px">
+          <img src="assets/mockupCalendario.png" alt="Print conversa WhatsApp 2" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto">
+        </div>
+      </div>
+      <div class="cta-center">
+        <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta">
+          <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Quero parar de perder clientes
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="oferta-bg">
+  <div class="section-wrap reveal">
+    <div class="oferta-inner">
+      <span class="section-label" style="border-left:0;border-bottom:3px solid var(--red-hot);padding-left:0;padding-bottom:6px">Oferta especial</span>
+      <h2 class="section-title" style="text-align:center;margin-top:12px">Implementação<br><span style="color:var(--red-hot)">completa</span></h2>
+      <div class="price-card">
+        <p class="price-sublabel">Eu configuro tudo pra você e deixo funcionando no seu WhatsApp</p>
+        <div class="price-tag">R$497</div>
+        <p class="price-desc">Setup completo em até 72h · Investimento único</p>
+        <ul class="price-items">
+          <li>Robô de resposta automática no WhatsApp</li>
+          <li>Exibição de horários disponíveis em tempo real</li>
+          <li>Agendamento automático sem intervenção sua</li>
+          <li>Configuração completa e personalizada</li>
+          <li>Suporte pós-implementação</li>
+        </ul>
+      </div>
+      <div class="urgency-notice">⚡ Estou pegando poucos clientes essa semana — implementação pessoal e limitada</div>
+      <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta" style="font-size:clamp(15px,3vw,19px);padding:clamp(18px,3.5vw,24px) clamp(32px,6vw,56px)">
+        <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Quero parar de perder clientes agora
+      </a>
+      <p style="color:rgba(255,255,255,.32);font-size:clamp(11px,1.8vw,13px);margin-top:18px">Clique e fale agora — respondo rápido 👇</p>
+    </div>
+  </div>
+</div>
+
+<div class="sticky-cta" id="stickyCta">
+  <a href="https://wa.me/5551981657701?text=Gostaria%20de%20saber%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20robo%20de%20agendamento." target="_blank" class="btn-cta">
+    <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    PARAR DE PERDER CLIENTES AGORA
+  </a>
+</div>
+
+<footer><p>© 2025 · Robô de Agendamento WhatsApp · Todos os direitos reservados</p></footer>
+
+<script>
+(function(){
+  const hero=document.querySelector('.hero');
+  const colors=['rgba(255,26,26,.7)','rgba(255,214,0,.6)','rgba(255,80,80,.5)'];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;bottom:${Math.random()*40}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*6}s;opacity:0`;
+    hero.appendChild(p);
+  }
+})();
+
+(function(){
+  const KEY='waBotDeadline_v2';
+  let dl=localStorage.getItem(KEY);
+  if(!dl||isNaN(parseInt(dl))){
+    dl=Date.now()+23*3600000+47*60000+33000;
+    localStorage.setItem(KEY,dl);
+  }
+  dl=parseInt(dl);
+  const elH=document.getElementById('t-h');
+  const elM=document.getElementById('t-m');
+  const elS=document.getElementById('t-s');
+  const elExp=document.getElementById('expired');
+  const timerDig=document.querySelector('.timer-digits');
+  const cdLabel=document.querySelector('.countdown-label');
+  function pad(n){return String(n).padStart(2,'0')}
+  function flip(el,val){
+    const s=pad(val);
+    if(el.textContent!==s){
+      el.textContent=s;
+      el.classList.remove('flip');
+      void el.offsetWidth;
+      el.classList.add('flip');
+    }
+  }
+  function tick(){
+    const diff=dl-Date.now();
+    if(diff<=0){
+      timerDig.style.display='none';
+      cdLabel.style.display='none';
+      elExp.style.display='block';
+      return;
+    }
+    const h=Math.floor(diff/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    flip(elH,h); flip(elM,m); flip(elS,s);
+    if(diff<3600000){
+      [elH,elM,elS].forEach(e=>{
+        e.style.color='var(--red-hot)';
+        e.style.textShadow='0 0 30px rgba(255,26,26,.7)';
+      });
+    }
+  }
+  tick();
+  setInterval(tick,1000);
+})();
+
+const reveals=document.querySelectorAll('.reveal');
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target)}});
+},{threshold:.1});
+reveals.forEach(r=>ro.observe(r));
+
+const heroSec=document.querySelector('.hero');
+const sticky=document.getElementById('stickyCta');
+const so=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){sticky.classList.remove('visible')}
+  else{sticky.classList.add('visible')}
+},{threshold:.2});
+so.observe(heroSec);
+
+setInterval(()=>{
+  document.querySelectorAll('.btn-cta').forEach(btn=>{
+    const r=btn.getBoundingClientRect();
+    if(r.top<window.innerHeight&&r.bottom>0){
+      btn.style.animation='btnShake .55s ease,btnPulse 2.8s ease-in-out .6s infinite';
+      setTimeout(()=>{btn.style.animation='btnPulse 2.8s ease-in-out infinite'},560);
+    }
+  });
+},5000);
+</script>
+</body>
+</html>
